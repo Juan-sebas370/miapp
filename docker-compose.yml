@@ -1,0 +1,31 @@
+version: '3.9'
+
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres_container
+    restart: always
+    environment:
+      POSTGRES_USER: sebastian
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: miappdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  app:
+    build: .
+    container_name: miapp_container
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/miappdb
+      SPRING_DATASOURCE_USERNAME: sebastian
+      SPRING_DATASOURCE_PASSWORD: 123456
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    restart: always
+volumes:
+  postgres_data:
